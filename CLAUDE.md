@@ -446,7 +446,7 @@ regresses real, observed bugs the codebase already fixed once:
 This tool is not a cheat — it remaps physical inputs to keyboard
 inputs. The synthesis pipeline avoids fixed-period patterns so it
 doesn't get misclassified as one. The rules (the user-facing summary
-is the README FAQ「會不會被當成外掛？」):
+is the README table row「怕被當成腳本或外掛」):
 
 - Macro step delays are always `[min, max]` ranges, never constants.
 - Synthesized keys honor `min_press_ms` (randomized minimum down/up gap).
