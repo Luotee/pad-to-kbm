@@ -4,8 +4,8 @@ name: CI
 # merge only a branch that already contains origin/main. Pushes to main and the
 # release tag do not re-run it. The Linux jobs call scripts/verify.sh, the same
 # command run before every release, with --strict so a tool missing on the
-# runner FAILs instead of SKIPping. A PR that only changes README.md, CLAUDE.md
-# or docs/** skips every step after the scope check and reports success
+# runner FAILs instead of SKIPping. A PR that only changes README.md,
+# README.en.md, CLAUDE.md or docs/** skips every step after the scope check and reports success
 # (.github/docs-only.sh).
 #
 # Not here: gui-smoke (it drives the GUI exe through WSL interop), and anything
