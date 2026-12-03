@@ -13,7 +13,7 @@ use dualsense_mapper::config::{
 };
 use dualsense_mapper::engine::{Engine, Handle};
 use dualsense_mapper::gamepad::{ControllerKind, GamepadEvent};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const STEP: Duration = Duration::from_millis(100);
 
@@ -32,6 +32,14 @@ fn connect(h: &Handle, kind: ControllerKind) {
 fn disconnect(h: &Handle) {
     h.fake_event(GamepadEvent::Disconnected);
     std::thread::sleep(STEP);
+}
+
+fn eventually(what: &str, mut cond: impl FnMut() -> bool) {
+    let until = Instant::now() + Duration::from_secs(3);
+    while !cond() {
+        assert!(Instant::now() < until, "timed out waiting for: {what}");
+        std::thread::sleep(Duration::from_millis(10));
+    }
 }
 
 #[test]
@@ -98,8 +106,11 @@ fn disconnect_cancels_running_macro() {
     connect(&h, ControllerKind::DualSense);
 
     h.fake_button_down(1);
-    std::thread::sleep(Duration::from_millis(50));
-    assert_eq!(h.held_keys_count(), 1, "macro pressed Left");
+    // Poll rather than sleep a fixed 50 ms: on a busy CI runner the macro
+    // thread was not scheduled in time (PR #64, Windows). The Down step
+    // holds Left for 500–600 ms, so the first poll that sees it lands well
+    // before the Up.
+    eventually("macro pressed Left", || h.held_keys_count() == 1);
 
     disconnect(&h);
     assert_eq!(h.held_keys_count(), 0, "Disconnected must cancel the macro and release Left");
